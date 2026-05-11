@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="万时大师">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>一万小时大师</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-decoration bg-decoration-1"></div>
+<div class="bg-decoration bg-decoration-2"></div>
+<div class="bg-decoration bg-decoration-3"></div>
+<div class="shell">
+  <div class="content">
+    <div class="toast" id="toast"></div>
+
+    <!-- ===== TIMER PAGE ===== -->
+    <div class="page active timer-page" id="pageTimer">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <div style="flex:1"></div>
+        <div class="settings-btn" onclick="switchPage('Settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="timer-header">
+        <h1>一万小时大师</h1>
+      </div>
+
+      <!-- Options -->
+      <div class="timer-options">
+        <button class="opt-pill" id="projectPill" onclick="handleProjectPillClick(event)" type="button">默认项目 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <button class="opt-pill active" data-mode="free" onclick="setMode('free')" type="button">自由</button>
+        <button class="opt-pill" data-mode="pomo" onclick="switchToPomo()" type="button">番茄钟</button>
+      </div>
+
+      <div class="subtitle" id="timerLabel">当前专注时长</div>
+
+      <!-- Timer -->
+      <div class="timer-display">
+        <div class="timer-time" id="timerTime">0:00:00</div>
+      </div>
+      <div class="pomo-dots" id="pomoDots" style="display:none"></div>
+
+      <!-- Stats - click to navigate -->
+      <div class="stats-row">
+        <div class="stat-entry" onclick="switchPage('Stats')"><div class="stat-label">练习次数</div><div class="stat-value" id="sSessions">0</div></div>
+        <div class="stat-entry" onclick="switchPage('Stats')"><div class="stat-label">今日时长</div><div class="stat-value" id="sToday">0:00:00</div></div>
+        <div class="stat-entry" onclick="switchPage('Stats')"><div class="stat-label">完成进度</div><div class="stat-value" id="sProgress">0.000000 %</div></div>
+      </div>
+
+      <!-- Arc + Black Hole -->
+      <div class="arc-section">
+        <div class="arc-container">
+          <svg viewBox="0 0 280 280">
+            <circle class="arc-track" cx="140" cy="140" r="120"/>
+          </svg>
+          <canvas id="blackHoleCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-area">
+        <button class="btn-main" id="btnMain" onclick="toggleTimer()">
+          <span id="btnText">开始</span>
+          <div class="play-icon"></div>
+        </button>
+        <button class="btn-secondary" onclick="resetTimer()">重置一切</button>
+      </div>
+
+      <!-- Motivation -->
+      <div class="motivation"><p>每一次专注<br>都是向大师迈进的一步</p></div>
+    </div>
+
+    <!-- ===== PROJECTS PAGE ===== -->
+    <div class="page" id="pageProjects">
+      <div class="page-title">我的技能</div>
+      <div class="page-desc">Manage Skills</div>
+      <div class="project-list" id="projectList"></div>
+    </div>
+
+    <!-- ===== STATS PAGE ===== -->
+    <div class="page" id="pageStats">
+      <div class="stats-content"></div>
+    </div>
+
+    <!-- ===== PROGRESS CHART PAGE ===== -->
+    <div class="page" id="pageProgressChart">
+      <div class="page-header">
+        <div class="page-back" onclick="switchPage('Stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <span>总练习进度</span>
+      </div>
+      <div class="page-desc">Progress Chart</div>
+      <div class="chart-content">
+        <div class="progress-chart-container" id="progressChart"></div>
+      </div>
+    </div>
+
+    <!-- ===== CALENDAR PAGE ===== -->
+    <div class="page" id="pageCalendar">
+      <div class="page-header">
+        <div class="page-back" onclick="switchPage('Stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <span>专注日历</span>
+      </div>
+      <div class="page-desc">Focus Calendar</div>
+      <div class="calendar-content">
+        <div class="calendar-container">
+          <div class="calendar-header" id="calendarHeader"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div class="goal-section">
+          <div class="goal-title" id="goalTitle">今日目标进度</div>
+          <div class="goal-bar-wrap">
+            <div class="goal-info">
+              <span id="goalLabel">每日目标 <span id="dailyGoalText">60</span> 分钟</span>
+              <span id="dailyGoalPct">0%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-bar-fill" id="dailyGoalBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ALL RECORDS PAGE ===== -->
+    <div class="page" id="pageAllRecords">
+      <div class="page-header">
+        <div class="page-back" onclick="switchPage('Stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <span>全部记录</span>
+      </div>
+      <div class="page-desc">All Records</div>
+      <div class="records-content">
+        <div class="date-filter-box">
+          <div class="filter-pill" id="filterYearPill" onclick="openPicker('year')">
+            <span id="filterYearLabel">年份</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="filter-pill" id="filterMonthPill" onclick="openPicker('month')">
+            <span id="filterMonthLabel">月份</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="filter-pill" id="filterDayPill" onclick="openPicker('day')">
+            <span id="filterDayLabel">日期</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <button class="filter-clear" onclick="clearDateFilter()">清除</button>
+        </div>
+        <div class="all-records-list" id="allRecordsList"></div>
+      </div>
+    </div>
+
+    <!-- ===== BOTTOM PICKER ===== -->
+    <div class="picker-overlay" id="pickerOverlay" onclick="closePicker()"></div>
+    <div class="picker-sheet" id="pickerSheet">
+      <div class="picker-header">
+        <button class="picker-cancel" onclick="closePicker()">取消</button>
+        <span class="picker-title" id="pickerTitle">选择</span>
+        <button class="picker-confirm" onclick="confirmPicker()">确定</button>
+      </div>
+      <div class="picker-body" id="pickerBody"></div>
+    </div>
+
+    <!-- ===== POMODORO PAGE ===== -->
+    <div class="page" id="pagePomodoro">
+      <div class="pomo-page">
+        <!-- Top bar -->
+        <div class="top-bar">
+          <div class="pomo-back" onclick="switchToFree()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </div>
+          <div class="pomo-title">番茄钟</div>
+          <div class="settings-btn" onclick="switchPage('Settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Skill selector -->
+        <div class="pomo-skill" onclick="handlePomoSkillClick(event)">
+          <span id="pomoSkillName">默认项目</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+
+        <!-- Phase indicator -->
+        <div class="pomo-phase" id="pomoPhase">
+          <span class="phase-dot focus" id="pomoPhaseDot"></span>
+          <span class="phase-text" id="pomoPhaseText">专注</span>
+        </div>
+
+        <!-- Timer circle -->
+        <div class="pomo-timer-section">
+          <div class="pomo-ring-wrap">
+            <svg class="pomo-ring-svg" viewBox="0 0 240 240">
+              <circle class="pomo-ring-track" cx="120" cy="120" r="108"/>
+              <circle class="pomo-ring-progress" id="pomoRingProgress" cx="120" cy="120" r="108" transform="rotate(-90 120 120)"/>
+            </svg>
+            <div class="pomo-timer-inner">
+              <div class="pomo-time" id="pomoTime">25:00</div>
+              <div class="pomo-round" id="pomoRoundText">第 1 轮</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round dots -->
+        <div class="pomo-rounds" id="pomoRoundDots"></div>
+
+        <!-- Session summary -->
+        <div class="pomo-summary">
+          <div class="pomo-summary-item">
+            <div class="summary-val" id="pomoTotalTime">0m</div>
+            <div class="summary-lbl">本轮累计</div>
+          </div>
+          <div class="pomo-summary-item">
+            <div class="summary-val" id="pomoCompletedCount">0</div>
+            <div class="summary-lbl">已完成</div>
+          </div>
+          <div class="pomo-summary-item">
+            <div class="summary-val" id="pomoSessionsToday">0</div>
+            <div class="summary-lbl">今日番茄</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="pomo-actions">
+          <button class="pomo-btn-main" id="pomoBtnMain" onclick="togglePomo()">
+            <span id="pomoBtnText">开始专注</span>
+          </button>
+          <button class="pomo-btn-reset" onclick="resetPomo()">重置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="page" id="pageSettings">
+      <div class="page-title">设置</div>
+      <div class="page-desc">Settings</div>
+      <div class="settings-content">
+        <div class="settings-group expanded" data-group="pomodoro">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">番茄钟</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item"><div class="s-label">专注时长（分钟）</div><input type="number" id="setFocus" value="25" min="1" max="120" onchange="saveSettings()"></div>
+            <div class="setting-item"><div class="s-label">休息时长（分钟）</div><input type="number" id="setBreak" value="5" min="1" max="60" onchange="saveSettings()"></div>
+            <div class="setting-item"><div class="s-label">每轮次数</div><input type="number" id="setRounds" value="4" min="1" max="12" onchange="saveSettings()"></div>
+            <div class="setting-item"><div class="s-label">长休息时长（分钟）</div><input type="number" id="setLongBreak" value="15" min="1" max="60" onchange="saveSettings()"></div>
+            <div class="setting-item"><div class="s-label">长休息间隔（轮）</div><input type="number" id="setLongBreakInterval" value="4" min="2" max="12" onchange="saveSettings()"></div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="timer">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">计时器</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item"><div class="s-label">自动开始休息</div><label class="toggle-switch"><input type="checkbox" id="setAutoBreak" onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+            <div class="setting-item"><div class="s-label">自动开始专注</div><label class="toggle-switch"><input type="checkbox" id="setAutoFocus" onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+            <div class="setting-item"><div class="s-label">屏幕常亮</div><label class="toggle-switch"><input type="checkbox" id="setKeepAwake" onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="reminder">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">提醒</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item"><div class="s-label">专注完成提示音</div><label class="toggle-switch"><input type="checkbox" id="setSoundFocus" checked onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+            <div class="setting-item"><div class="s-label">休息完成提示音</div><label class="toggle-switch"><input type="checkbox" id="setSoundBreak" checked onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+            <div class="setting-item"><div class="s-label">每日提醒</div><label class="toggle-switch"><input type="checkbox" id="setDailyReminder" onchange="saveSettings()"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="goal">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">目标</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item"><div class="s-label">每日目标（分钟）</div><input type="number" id="setDailyGoal" value="60" min="5" max="1440" onchange="saveSettings()"></div>
+            <div class="setting-item"><div class="s-label">每周目标（小时）</div><input type="number" id="setWeeklyGoal" value="7" min="1" max="168" onchange="saveSettings()"></div>
+          </div>
+        </div>
+        <div class="settings-group expanded" data-group="appearance">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">外观</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item">
+              <div class="s-label">亮色模式</div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setLightTheme" onchange="toggleTheme(this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item" style="flex-direction:column;align-items:flex-start;gap:12px">
+              <div class="s-label">配色方案</div>
+              <div class="theme-picker">
+                <div class="theme-option active" data-theme="default" onclick="setTheme('default')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#0a0a0a 50%,#f5f5f5 50%)"></div>
+                  <span>默认</span>
+                </div>
+                <div class="theme-option" data-theme="ocean" onclick="setTheme('ocean')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#0d1b2a 50%,#e8f4fc 50%)"></div>
+                  <span>蓝夜</span>
+                </div>
+                <div class="theme-option" data-theme="forest" onclick="setTheme('forest')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#0f1a14 50%,#eef7ee 50%)"></div>
+                  <span>森林</span>
+                </div>
+                <div class="theme-option" data-theme="coffee" onclick="setTheme('coffee')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#1a1412 50%,#faf6f1 50%)"></div>
+                  <span>咖啡</span>
+                </div>
+                <div class="theme-option" data-theme="violet" onclick="setTheme('violet')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#14101f 50%,#f5f0ff 50%)"></div>
+                  <span>紫罗兰</span>
+                </div>
+                <div class="theme-option" data-theme="coral" onclick="setTheme('coral')">
+                  <div class="theme-preview" style="background:linear-gradient(135deg,#1a1210 50%,#fef7f5 50%)"></div>
+                  <span>珊瑚</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-group" data-group="data">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">数据</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <button class="danger-btn" onclick="exportData()">导出数据</button>
+            <button class="danger-btn" onclick="importData()" style="margin-top:8px;background:transparent;color:var(--text);border-color:var(--border)">导入数据</button>
+            <button class="danger-btn" onclick="clearAllData()" style="margin-top:8px">清除所有数据</button>
+          </div>
+        </div>
+
+        <div class="settings-group" data-group="about">
+          <div class="settings-group-header" onclick="toggleSettingsGroup(this)">
+            <span class="title">关于</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="settings-group-content">
+            <div class="setting-item"><div class="s-label">版本</div><span style="font-size:14px;color:var(--text2)">v1.0.0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <h3 id="modalTitle">添加技能</h3>
+        <p id="modalMessage" style="display:none;font-size:14px;color:var(--text2);text-align:center;margin-bottom:16px;line-height:1.6"></p>
+        <input type="text" id="modalInput" placeholder="例如：钢琴、编程、绘画…" maxlength="20">
+        <div class="modal-actions"><button class="cancel" onclick="closeModal()">取消</button><button class="confirm" onclick="confirmModal()">确认</button></div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="switchPage('Timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>计时</span></div>
+      <div class="nav-item" onclick="switchPage('Projects')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>技能</span></div>
+      <div class="nav-item" onclick="switchPage('Stats')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg><span>统计</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Load JavaScript modules -->
+<script src="js/data.js"></script>
+<script src="js/blackhole.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/pomodoro.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/ui.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script>
+</body>
+</html>
